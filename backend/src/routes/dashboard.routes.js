@@ -1,0 +1,10 @@
+const express = require('express');
+const { getDashboardSummary } = require('../controllers/dashboard.controller');
+const { verifyToken } = require('../middleware/auth');
+
+const router = express.Router();
+
+router.get('/summary', verifyToken, getDashboardSummary);
+
+module.exports = router;
+
