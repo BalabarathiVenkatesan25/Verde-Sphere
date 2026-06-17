@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>My Products</h1>
+
+    <a href="{% url 'products:product_create' %}" class="btn btn-success">
+        Add Product
+    </a>
+</div>
+
+{% for product in products %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <h4>{{ product.name }}</h4>
+
+            <p>Category: {{ product.category.name }}</p>
+            <p>Price: ₹{{ product.price }}</p>
+            <p>Stock: {{ product.stock_quantity }}</p>
+            <p>EcoScore: {{ product.ecoscore }}/100</p>
+
+            {% if product.seller %}
+                <p>Seller: {{ product.seller.username }}</p>
+            {% endif %}
+
+            <a href="{% url 'products:product_detail' product.pk %}"
+               class="btn btn-primary btn-sm">
+                View
+            </a>
+
+            <a href="{% url 'products:product_update' product.pk %}"
+               class="btn btn-warning btn-sm">
+                Edit
+            </a>
+
+            <a href="{% url 'products:product_delete' product.pk %}"
+               class="btn btn-danger btn-sm">
+                Delete
+            </a>
+        </div>
+    </div>
+{% empty %}
+    <p>No products added yet.</p>
+{% endfor %}
+
+{% endblock %}

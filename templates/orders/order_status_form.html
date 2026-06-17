@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Update Order Status</h1>
+
+<div class="card">
+    <div class="card-body">
+
+        <h4>Order #{{ order.id }}</h4>
+
+        <p>
+            <strong>Customer:</strong>
+            {{ order.user.username }}
+        </p>
+
+        <p>
+            <strong>Total Amount:</strong>
+            ₹{{ order.total_amount }}
+        </p>
+        <p>
+    <strong>Current Status:</strong>
+    {{ order.get_order_status_display }}
+</p>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <button type="submit" class="btn btn-success">
+                Update Status
+            </button>
+
+            <a href="{% url 'orders:seller_order_list' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

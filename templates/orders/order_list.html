@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>My Orders</h1>
+
+{% for order in orders %}
+    <div style="border:1px solid #ccc; padding:15px; margin:10px;">
+
+        <h3>Order #{{ order.id }}</h3>
+
+        <p>
+            <strong>Total Amount:</strong>
+            ₹{{ order.total_amount }}
+        </p>
+
+        <p>
+            <strong>Eco Points Earned:</strong>
+            {{ order.eco_points_earned }}
+        </p>
+
+        <p>
+            <strong>Ordered At:</strong>
+            {{ order.ordered_at }}
+        </p>
+
+        <hr>
+
+        <h4>Products</h4>
+
+        {% for item in order.items.all %}
+            <div style="margin-bottom:10px;">
+                <strong>{{ item.product.name }}</strong><br>
+
+                Quantity: {{ item.quantity }}<br>
+
+                Price: ₹{{ item.price }}<br>
+
+                EcoScore: {{ item.ecoscore }}/100
+                <p>
+    <strong>Order Status:</strong>
+    {{ order.get_order_status_display }}
+</p>
+
+<p>
+    <strong>Payment Status:</strong>
+    {{ order.get_payment_status_display }}
+</p>
+{% if order.order_status == "pending" or order.order_status == "confirmed" %}
+    <form method="post"
+          action="{% url 'orders:cancel_order' order.pk %}"
+          class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm">
+            Cancel Order
+        </button>
+    </form>
+{% endif %}
+            </div>
+            <a href="{% url 'orders:order_detail' order.pk %}" class="btn btn-primary btn-sm">
+    View Invoice
+</a>
+        {% endfor %}
+
+
+    </div>
+
+{% empty %}
+    <p>No orders yet.</p>
+{% endfor %}
+
+<br>
+
+<a href="{% url 'products:product_list' %}">
+    Continue Shopping
+</a>
+
+{% endblock %}

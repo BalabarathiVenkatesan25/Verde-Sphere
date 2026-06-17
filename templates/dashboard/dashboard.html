@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Dashboard</h1>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-bg-success">
+            <div class="card-body">
+                <h5>Total Eco Points</h5>
+                <p class="fs-2">{{ total_eco_points }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-bg-primary">
+            <div class="card-body">
+                <h5>Total Orders</h5>
+                <p class="fs-2">{{ total_orders }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-bg-warning">
+            <div class="card-body">
+                <h5>Total Spent</h5>
+                <p class="fs-2">₹{{ total_spent }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-bg-info">
+            <div class="card-body">
+                <h5>Avg EcoScore</h5>
+                <p class="fs-2">{{ average_ecoscore|floatformat:1 }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h3>Eco Analytics</h3>
+        <canvas id="ecoChart"></canvas>
+    </div>
+</div>
+
+<h2>Top Eco-Friendly Products</h2>
+
+<div class="row">
+    {% for product in eco_products %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5>{{ product.name }}</h5>
+                    <p>Price: ₹{{ product.price }}</p>
+                    <p>EcoScore: {{ product.ecoscore }}/100</p>
+                    <p>Badge: {{ product.eco_badge }}</p>
+
+                    <a href="{% url 'products:product_detail' product.pk %}"
+                       class="btn btn-success btn-sm">
+                        View
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p>No products available.</p>
+    {% endfor %}
+</div>
+
+<hr>
+
+<h2>Recommended For You</h2>
+
+<div class="row">
+    {% for item in recommended_products %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-success">
+                <div class="card-body">
+                    <h5>{{ item.product.name }}</h5>
+                    <p>Price: ₹{{ item.product.price }}</p>
+                    <p>Category: {{ item.product.category.name }}</p>
+                    <p>EcoScore: {{ item.product.ecoscore }}/100</p>
+                    <p>Badge: {{ item.product.eco_badge }}</p>
+                    <p>Preference Score: {{ item.preference_score }}</p>
+                    <p>Final Score: {{ item.final_score }}</p>
+
+                    <a href="{% url 'products:product_detail' item.product.pk %}"
+                       class="btn btn-success btn-sm">
+                        View Product
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p>No recommendations available.</p>
+    {% endfor %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const labels = {{ chart_labels|safe }};
+    const data = {{ chart_data|safe }};
+
+    const ctx = document.getElementById("ecoChart");
+
+    new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Eco Performance",
+                data: data
+            }]
+        }
+    });
+</script>
+
+{% endblock %}

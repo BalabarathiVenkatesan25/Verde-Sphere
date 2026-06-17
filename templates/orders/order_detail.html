@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between">
+            <div>
+                <h2>Verde Sphere Invoice</h2>
+                <p>Eco-Friendly Shopping Platform</p>
+            </div>
+
+            <div>
+                <h5>Order #{{ order.id }}</h5>
+                <p>{{ order.ordered_at }}</p>
+            </div>
+        </div>
+
+        <hr>
+
+        <h4>Customer Details</h4>
+
+        <p>
+            <strong>Name:</strong>
+            {{ order.user.username }}
+        </p>
+
+        <p>
+            <strong>Email:</strong>
+            {{ order.user.email }}
+        </p>
+
+        <hr>
+
+        <h4>Purchased Products</h4>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>EcoScore</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in order.items.all %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td>{{ item.ecoscore }}/100</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>₹{{ item.price }}</td>
+                        <td>₹{{ item.total_price }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="text-end">
+            <h4>Total Amount: ₹{{ order.total_amount }}</h4>
+
+            <h5 class="text-success">
+                Eco Points Earned: {{ order.eco_points_earned }}
+            </h5>
+        </div>
+
+        <hr>
+
+<h4>Status Details</h4>
+<p>
+    <strong>Eco Points Reversed:</strong>
+    {% if order.eco_points_reversed %}
+        Yes
+    {% else %}
+        No
+    {% endif %}
+</p>
+<p>
+    <strong>Order Status:</strong>
+    {{ order.get_order_status_display }}
+</p>
+
+<p>
+    <strong>Payment Status:</strong>
+    {{ order.get_payment_status_display }}
+</p>
+{% if order.order_status == "pending" or order.order_status == "confirmed" %}
+    <form method="post" action="{% url 'orders:cancel_order' order.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">
+            Cancel Order
+        </button>
+    </form>
+{% endif %}
+
+        <hr>
+
+        <p class="text-success">
+            Thank you for choosing sustainable products.
+        </p>
+        <a href="{% url 'orders:invoice_pdf' order.pk %}" class="btn btn-primary">
+    Download PDF Invoice
+</a>
+        <button onclick="window.print()" class="btn btn-success">
+            Print Invoice
+        </button>
+
+        <a href="{% url 'orders:order_list' %}" class="btn btn-secondary">
+            Back to Orders
+        </a>
+
+    </div>
+</div>
+
+{% endblock %}

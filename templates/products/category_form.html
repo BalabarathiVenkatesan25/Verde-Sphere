@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Category Form</h1>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit" class="btn btn-success">
+        Save
+    </button>
+</form>
+
+<br>
+
+<a href="{% url 'products:category_list' %}" class="btn btn-secondary">
+    Back
+</a>
+
+{% endblock %}

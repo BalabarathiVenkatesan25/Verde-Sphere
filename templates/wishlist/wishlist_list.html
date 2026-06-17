@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>My Wishlist</h1>
+
+<div class="row">
+    {% for item in wishlist_items %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+
+                {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}"
+                         class="card-img-top"
+                         style="height:220px; object-fit:cover;">
+                {% endif %}
+
+                <div class="card-body">
+                    <h5>{{ item.product.name }}</h5>
+
+                    <p>Price: ₹{{ item.product.price }}</p>
+                    <p>EcoScore: {{ item.product.ecoscore }}/100</p>
+                    <p>Badge: {{ item.product.eco_badge }}</p>
+
+                    <a href="{% url 'products:product_detail' item.product.pk %}"
+                       class="btn btn-primary btn-sm">
+                        View
+                    </a>
+
+                    <form method="post"
+                          action="{% url 'wishlist:remove_from_wishlist' item.pk %}"
+                          class="d-inline">
+                        {% csrf_token %}
+                        <button class="btn btn-danger btn-sm" type="submit">
+                            Remove
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    {% empty %}
+        <p>Your wishlist is empty.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

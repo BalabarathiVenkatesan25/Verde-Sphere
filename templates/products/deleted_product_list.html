@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Deleted Products</h1>
+
+{% for product in products %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <h4>{{ product.name }}</h4>
+
+            <p>Category: {{ product.category.name }}</p>
+            <p>Price: ₹{{ product.price }}</p>
+            <p>EcoScore: {{ product.ecoscore }}/100</p>
+
+            <form method="post"
+                  action="{% url 'products:restore_product' product.pk %}">
+                {% csrf_token %}
+
+                <button type="submit" class="btn btn-success btn-sm">
+                    Restore
+                </button>
+            </form>
+        </div>
+    </div>
+{% empty %}
+    <p>No deleted products.</p>
+{% endfor %}
+
+{% endblock %}

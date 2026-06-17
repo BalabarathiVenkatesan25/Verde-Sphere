@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Products</h1>
+
+    {% if request.user.is_staff or request.user.role == "seller" %}
+        <a href="{% url 'products:product_create' %}" class="btn btn-success">
+            Add Product
+        </a>
+    {% endif %}
+</div>
+
+<form method="get" class="card card-body mb-4">
+    <div class="row">
+
+        <div class="col-md-3 mb-2">
+            <input type="text"
+                   name="search"
+                   class="form-control"
+                   placeholder="Search product"
+                   value="{{ request.GET.search }}">
+        </div>
+
+        <div class="col-md-2 mb-2">
+            <select name="category" class="form-control">
+                <option value="">All Categories</option>
+
+                {% for category in categories %}
+                    <option value="{{ category.id }}"
+                        {% if request.GET.category == category.id|stringformat:"s" %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2 mb-2">
+            <input type="number"
+                   name="min_price"
+                   class="form-control"
+                   placeholder="Min Price"
+                   value="{{ request.GET.min_price }}">
+        </div>
+
+        <div class="col-md-2 mb-2">
+            <input type="number"
+                   name="max_price"
+                   class="form-control"
+                   placeholder="Max Price"
+                   value="{{ request.GET.max_price }}">
+        </div>
+
+        <div class="col-md-2 mb-2">
+            <input type="number"
+                   name="min_ecoscore"
+                   class="form-control"
+                   placeholder="Min EcoScore"
+                   value="{{ request.GET.min_ecoscore }}">
+        </div>
+
+        <div class="col-md-1 mb-2">
+            <button class="btn btn-success w-100" type="submit">
+                Filter
+            </button>
+        </div>
+
+    </div>
+</form>
+<a href="{% url 'products:product_list' %}" class="btn btn-secondary btn-sm mb-3">
+    Clear Filters
+</a>
+
+{% if recommended_products %}
+    <h2 class="mb-3">Recommended For You</h2>
+
+    <div class="row">
+        {% for item in recommended_products %}
+            <div class="col-md-3 mb-3">
+                <div class="card border-success h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ item.product.name }}</h5>
+                        <p>EcoScore: {{ item.product.ecoscore }}/100</p>
+                        <p>Final Score: {{ item.final_score }}</p>
+                        <p>
+    <strong>Badge:</strong>
+    {{ item.product.eco_badge }}
+</p>
+                        <a href="{% url 'products:product_detail' item.product.pk %}"
+                           class="btn btn-sm btn-success">
+                            View
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <hr>
+{% endif %}
+
+<h2 class="mb-3">All Products</h2>
+
+<div class="row">
+    {% for product in products %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+
+                {% if product.image %}
+                    <img src="{{ product.image.url }}"
+                         class="card-img-top"
+                         style="height:220px; object-fit:cover;">
+                {% endif %}
+
+                <div class="card-body">
+                    <h5 class="card-title">{{ product.name }}</h5>
+
+                    <p class="card-text">
+                        Category: {{ product.category.name }}<br>
+                        Price: ₹{{ product.price }}<br>
+                        EcoScore: {{ product.ecoscore }}/100
+                    </p>
+                    <p>Stock: {{ product.stock_quantity }}</p>
+
+{% if product.stock_quantity > 0 %}
+    <span class="badge bg-success">In Stock</span>
+{% else %}
+    <span class="badge bg-danger">Out of Stock</span>
+{% endif %}
+                    <p>
+    <strong>Badge:</strong>
+    {{ product.eco_badge }}
+</p>
+
+                    <a href="{% url 'products:product_detail' product.pk %}"
+                       class="btn btn-primary btn-sm">
+                        View
+                    </a>
+
+                    {% if request.user.is_authenticated and product.stock_quantity > 0 %}
+    <form method="post"
+          action="{% url 'cart:add_to_cart' product.id %}"
+          class="d-inline">
+        {% csrf_token %}
+        <button class="btn btn-success btn-sm" type="submit">
+            Add to Cart
+        </button>
+    </form>
+{% elif product.stock_quantity <= 0 %}
+    <button class="btn btn-secondary btn-sm" disabled>
+        Out of Stock
+    </button>
+{% else %}
+    <a href="{% url 'login' %}" class="btn btn-warning btn-sm">
+        Login to Add
+    </a>
+{% endif %}
+                    {% if request.user.is_authenticated %}
+                        
+                        <form method="post"
+      action="{% url 'wishlist:add_to_wishlist' product.id %}"
+      class="d-inline">
+    {% csrf_token %}
+    <button class="btn btn-outline-danger btn-sm" type="submit">
+        Wishlist
+    </button>
+</form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-warning btn-sm">
+                            Login to Add
+                        </a>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    {% empty %}
+        <p>No products found.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

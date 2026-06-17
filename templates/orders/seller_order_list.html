@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Seller Orders</h1>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>EcoScore</th>
+            <th>Ordered At</th>
+            <th>Order Status</th>
+<th>Payment Status</th>
+<th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for item in order_items %}
+            <tr>
+                <td>#{{ item.order.id }}</td>
+                <td>{{ item.order.user.username }}</td>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ item.price }}</td>
+                <td>{{ item.ecoscore }}/100</td>
+                <td>{{ item.order.ordered_at }}</td>
+                <td>{{ item.order.get_order_status_display }}</td>
+<td>{{ item.order.get_payment_status_display }}</td>
+<td>
+    <a href="{% url 'orders:update_order_status' item.order.id %}"
+       class="btn btn-warning btn-sm">
+        Update Status
+    </a>
+</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="7">No orders found.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

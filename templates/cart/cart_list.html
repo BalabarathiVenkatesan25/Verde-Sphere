@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Your Cart</h1>
+
+{% for item in cart_items %}
+    <div class="card mb-3">
+        <div class="card-body">
+
+            <h4>{{ item.product.name }}</h4>
+
+            <p>Price: ₹{{ item.product.price }}</p>
+            <p>EcoScore: {{ item.product.ecoscore }}/100</p>
+
+            <form method="post"
+                  action="{% url 'cart:update_quantity' item.pk %}"
+                  class="mb-2">
+                {% csrf_token %}
+
+                <input type="number"
+                       name="quantity"
+                       value="{{ item.quantity }}"
+                       min="1"
+                       class="form-control w-25 d-inline">
+
+                <button class="btn btn-primary btn-sm" type="submit">
+                    Update
+                </button>
+            </form>
+
+            <p><strong>Total:</strong> ₹{{ item.total_price }}</p>
+
+            <form method="post" action="{% url 'cart:remove_item' item.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-danger btn-sm" type="submit">
+                    Remove
+                </button>
+            </form>
+
+        </div>
+    </div>
+{% empty %}
+    <div class="alert alert-info">
+        Your cart is empty.
+    </div>
+{% endfor %}
+
+<h2>Total Amount: ₹{{ total_amount }}</h2>
+
+{% if cart_items %}
+    <form method="post" action="{% url 'orders:checkout' %}">
+        {% csrf_token %}
+        <button class="btn btn-success" type="submit">
+            Proceed to Checkout
+        </button>
+    </form>
+{% endif %}
+
+<br>
+
+<a href="{% url 'products:product_list' %}" class="btn btn-secondary">
+    Continue Shopping
+</a>
+
+{% endblock %}

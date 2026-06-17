@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Seller Dashboard</h1>
+
+<div class="row mb-4">
+
+    <div class="col-md-3">
+        <div class="card text-bg-success">
+            <div class="card-body">
+                <h5>Total Products</h5>
+                <p class="fs-2">{{ total_products }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-bg-primary">
+            <div class="card-body">
+                <h5>Total Orders</h5>
+                <p class="fs-2">{{ total_orders }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-bg-warning">
+            <div class="card-body">
+                <h5>Total Revenue</h5>
+                <p class="fs-2">₹{{ total_revenue }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-bg-danger">
+            <div class="card-body">
+                <h5>Low Stock</h5>
+                <p class="fs-2">{{ low_stock_count }}</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<h2>Recent Orders</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Total</th>
+            <th>Ordered At</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for item in recent_orders %}
+            <tr>
+                <td>#{{ item.order.id }}</td>
+                <td>{{ item.order.user.username }}</td>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ item.total_price }}</td>
+                <td>{{ item.order.ordered_at }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6">No recent orders.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

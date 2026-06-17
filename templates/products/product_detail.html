@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+    <div class="card-body">
+
+        <h1>{{ product.name }}</h1>
+
+        {% if product.image %}
+            <img src="{{ product.image.url }}"
+                 class="img-fluid mb-3"
+                 style="max-height:300px;">
+        {% endif %}
+
+        <p>{{ product.description }}</p>
+
+        <p><strong>Price:</strong> ₹{{ product.price }}</p>
+        <p><strong>Category:</strong> {{ product.category.name }}</p>
+
+        <hr>
+
+        <h3>Environmental Details</h3>
+
+        <p><strong>Carbon Footprint:</strong> {{ product.carbon_footprint }}</p>
+        <p><strong>Water Usage:</strong> {{ product.water_usage }}</p>
+        <p><strong>Plastic Impact:</strong> {{ product.plastic_impact }}</p>
+
+        <h4 class="text-success">
+            EcoScore: {{ product.ecoscore }}/100
+        </h4>
+        <h5 class="text-success">
+    {{ product.eco_badge }}
+</h5>
+<p><strong>Stock:</strong> {{ product.stock_quantity }}</p>
+
+        {% if request.user.is_authenticated %}
+            <form method="post"
+                  action="{% url 'cart:add_to_cart' product.id %}"
+                  class="d-inline">
+                {% csrf_token %}
+                <button class="btn btn-success" type="submit">
+                    Add to Cart
+                </button>
+            </form>
+            <form method="post"
+      action="{% url 'wishlist:add_to_wishlist' product.id %}"
+      class="d-inline">
+    {% csrf_token %}
+    <button class="btn btn-outline-danger" type="submit">
+        Add to Wishlist
+    </button>
+</form>
+        {% endif %}
+        
+
+        {% if request.user.is_staff or product.seller == request.user %}
+            <hr>
+            <a href="{% url 'products:product_update' product.pk %}"
+               class="btn btn-warning">
+                Edit Product
+            </a>
+
+            <a href="{% url 'products:product_delete' product.pk %}"
+               class="btn btn-danger">
+                Delete Product
+            </a>
+        {% endif %}
+        <hr>
+
+<h3>Reviews</h3>
+
+{% if average_rating %}
+    <p>
+        <strong>Average Rating:</strong>
+        {{ average_rating|floatformat:1 }}/5
+    </p>
+{% else %}
+    <p>No ratings yet.</p>
+{% endif %}
+
+{% if request.user.is_authenticated %}
+    <h4>Add / Update Your Review</h4>
+
+    <form method="post" action="{% url 'reviews:add_review' product.id %}">
+        {% csrf_token %}
+        {{ review_form.as_p }}
+
+        <button class="btn btn-success" type="submit">
+            Submit Review
+        </button>
+    </form>
+{% endif %}
+
+<br>
+
+{% for review in reviews %}
+    <div class="card mb-2">
+        <div class="card-body">
+            <strong>{{ review.user.username }}</strong>
+
+            <p>Rating: {{ review.rating }}/5</p>
+            <p>{{ review.comment }}</p>
+            <small>{{ review.created_at }}</small>
+        </div>
+    </div>
+{% empty %}
+    <p>No reviews available.</p>
+{% endfor %}
+
+        <br><br>
+
+        <a href="{% url 'products:product_list' %}">
+            Back to Products
+        </a>
+
+    </div>
+</div>
+
+{% endblock %}

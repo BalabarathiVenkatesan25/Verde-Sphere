@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Low Stock Products</h1>
+
+{% for product in products %}
+    <div class="card mb-3">
+        <div class="card-body">
+
+            <h4>{{ product.name }}</h4>
+
+            <p>Category: {{ product.category.name }}</p>
+            <p>Price: ₹{{ product.price }}</p>
+
+            {% if product.stock_quantity == 0 %}
+                <p class="text-danger">
+                    <strong>Out of Stock</strong>
+                </p>
+            {% else %}
+                <p class="text-warning">
+                    <strong>Only {{ product.stock_quantity }} left</strong>
+                </p>
+            {% endif %}
+
+            <a href="{% url 'products:product_update' product.pk %}"
+               class="btn btn-warning btn-sm">
+                Update Stock
+            </a>
+
+        </div>
+    </div>
+{% empty %}
+    <div class="alert alert-success">
+        No low stock products.
+    </div>
+{% endfor %}
+
+{% endblock %}
